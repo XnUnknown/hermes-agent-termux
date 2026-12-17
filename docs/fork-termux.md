@@ -14,7 +14,7 @@ hermes gateway run
 
 The native package installs `termux-services` as a dependency. Run `hermes gateway install` **instead of** keeping a second foreground gateway running. `hermes gateway start`, `status`, `stop`, `restart`, and `uninstall` manage that profile's runit service. This does not install SSH or a VPN or open public ports.
 
-To start on phone boot, install the [Termux:Boot](https://github.com/termux/termux-boot) add-on from the same signing source as your Termux app and open the add-on once. The service install writes a hook that acquires a partial wake lock and starts runit. Use `hermes gateway install --no-start-on-login` to avoid this boot hook. Android can still stop background processes; verify a real reboot after first unlock. A wake lock keeps the CPU available but does not turn on the display.
+To start on phone boot, GitHub and F-Droid builds need the [Termux:Boot](https://github.com/termux/termux-boot) add-on from the same signing source as the main Termux app. Open the add-on once. Recent [Google Play builds](https://github.com/termux-play-store/termux-apps/releases) handle boot scripts in the main app; do not mix add-ons from other sources. The service install writes a hook that requests a partial wake lock before starting runit. Use `hermes gateway install --no-start-on-login` to avoid this hook. Android can still stop background processes; verify a real reboot after first unlock. A wake lock keeps the CPU available but does not turn on the display.
 
 ## Existing installs and migration
 
