@@ -5470,6 +5470,12 @@ _GATEWAY_SUBCOMMANDS = {
 
 
 def _gateway_command_inner(args):
-    handler = _GATEWAY_SUBCOMMANDS.get(getattr(args, "gateway_command", None))
+    action = getattr(args, "gateway_command", None)
+    if is_termux():
+        from hermes_cli.gateway_termux import dispatch
+
+        if dispatch(args, action):
+            return
+    handler = _GATEWAY_SUBCOMMANDS.get(action)
     if handler is not None:
         handler(args)

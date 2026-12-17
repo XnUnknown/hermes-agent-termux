@@ -31,7 +31,7 @@ def rename_noreplace(src: str, dst: str) -> bool:
     """Atomically move *src* onto *dst* only if *dst* does not exist; return False on EEXIST."""
     src_b = os.fsencode(src)
     dst_b = os.fsencode(dst)
-    if sys.platform.startswith("linux"):
+    if sys.platform.startswith("linux") or sys.platform == "android":
         libc = ctypes.CDLL(None, use_errno=True)
         fn = getattr(libc, "renameat2", None)
         if fn is not None:
@@ -78,8 +78,11 @@ def publish_file_exclusive(tmp_path: str, dest: str) -> bool:
         if _IS_WINDOWS:
             os.rename(tmp_path, dest)
             return True
+        link = getattr(os, "link", None)
+        if link is None:  # Android Python does not expose hard links.
+            return rename_noreplace(tmp_path, dest)
         try:
-            os.link(tmp_path, dest)
+            link(tmp_path, dest)
             return True
         except OSError as exc:
             if exc.errno not in _HARDLINK_UNSUPPORTED_ERRNOS:

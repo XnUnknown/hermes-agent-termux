@@ -34,20 +34,24 @@ Use any model you want — [Nous Portal](https://portal.nousresearch.com), OpenR
 
 ## Quick Install
 
-### Linux, macOS, WSL2
+This community fork preserves the upstream Hermes Python gateway. The native Termux package adds runit service management and includes the Telegram SDK. See [native Termux setup and release provenance](docs/fork-termux.md).
+
+### Termux (Android ARM64), Linux, macOS, WSL2
 
 ```bash
-curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/XnUnknown/hermes-agent-termux/main/scripts/install.sh | bash
 ```
+
+In standard Termux the installer verifies and installs the prebuilt ARM64 package. On Linux, macOS and WSL it follows the existing source-install path. For native Termux run `hermes setup`, then `hermes gateway run` in the foreground or `hermes gateway install` for a runit service.
 
 ### Windows (native, PowerShell)
 
-> **Heads up:** Native Windows runs Hermes without WSL — CLI, gateway, TUI, and tools all work natively. If you'd rather use WSL2, the Linux/macOS one-liner above works there too. Found a bug? Please [file issues](https://github.com/NousResearch/hermes-agent/issues).
+> **Heads up:** Native Windows runs without WSL. Its installer follows the upstream Windows installation path using this fork as its source. Report fork-specific issues [here](https://github.com/XnUnknown/hermes-agent-termux/issues).
 
 Run this in PowerShell:
 
 ```powershell
-iex (irm https://hermes-agent.nousresearch.com/install.ps1)
+iex (irm https://raw.githubusercontent.com/XnUnknown/hermes-agent-termux/main/scripts/install.ps1)
 ```
 
 The source installer delegates Python 3.14, Node.js, npm, pnpm, ripgrep, FFmpeg,
@@ -56,7 +60,7 @@ for Windows archive in Hermes' tool store. It does not replace your system Git.
 See [installation methods](https://hermes-agent.nousresearch.com/docs/getting-started/installation)
 for the separate MSIX/App Installer package and its update ownership.
 
-> **Android / Termux:** A signed APT repository is available for aarch64 devices, with a `stable` channel (tagged releases) and a prerelease `canary` channel. The package includes Python, Node.js, and the TUI. Use the [Termux guide](https://hermes-agent.nousresearch.com/docs/getting-started/termux), not the desktop/server installer script.
+> **Android / Termux:** This fork's release asset is an ARM64 `.deb` pinned by SHA-256. It does not use the upstream APT channel for this fork's package updates. No proot or on-device compiler is needed.
 >
 > **Windows:** Native Windows is fully supported — the PowerShell one-liner above installs everything. If you'd rather use WSL2, the Linux command works there too. Native Windows install lives under `%LOCALAPPDATA%\hermes`; WSL2 installs under `~/.hermes` as on Linux.
 

@@ -20,7 +20,7 @@ set -u
 # hygiene can't break the locked sync the way it used to before pm owned it.
 export UV_NO_CONFIG=1
 
-REPO_URL="${HERMES_REPO_URL:-https://github.com/NousResearch/hermes-agent.git}"
+REPO_URL="${HERMES_REPO_URL:-https://github.com/XnUnknown/hermes-agent-termux.git}"
 BRANCH="main"
 INSTALL_COMMIT=""
 # The update channel to install: stable (the latest published release, the default for the
@@ -476,11 +476,44 @@ ensure_uv() {
     log_success "uv ready ($("$UV_CMD" --version 2>/dev/null))"
 }
 
+termux_environment() {
+    [ -n "${TERMUX_VERSION:-}" ] || [ "${PREFIX:-}" = /data/data/com.termux/files/usr ]
+}
+
+install_native_termux() {
+    local script helper stage="" result
+    local -a flags=()
+    [ "$NON_INTERACTIVE" = false ] || flags+=(--non-interactive)
+    case "$GATEWAY_SERVICE" in
+        install) flags+=(--install-gateway-service) ;;
+        decline) flags+=(--no-gateway-service) ;;
+    esac
+    script="${BASH_SOURCE[0]:-}"
+    helper="${script%/*}/termux/install-native.sh"
+    if [ -z "$script" ] || [ "$helper" = "$script/termux/install-native.sh" ] || [ ! -f "$helper" ]; then
+        stage=$(mktemp -d "$HOME/.hermes-termux-bootstrap.XXXXXX") || return 1
+        helper="$stage/install-native.sh"
+        if ! curl --proto '=https' --proto-redir '=https' --tlsv1.2 --fail --silent --show-error --location \
+            --connect-timeout 15 --output "$helper" \
+            https://raw.githubusercontent.com/XnUnknown/hermes-agent-termux/main/scripts/termux/install-native.sh; then
+            rm -f -- "$helper"
+            rmdir -- "$stage"
+            return 1
+        fi
+    fi
+    result=0
+    bash "$helper" "${flags[@]}" || result=$?
+    if [ -n "$stage" ]; then
+        rm -f -- "$helper"
+        rmdir -- "$stage"
+    fi
+    return "$result"
+}
+
 check_platform() {
-    # Termux is Linux by uname, but this installer builds a glibc source
-    # install the phone cannot run (no Android wheels in the lock). The
-    # signed APT package is the only supported shape there.
-    if [ -n "${TERMUX_VERSION:-}" ] || case "${PREFIX:-}" in *com.termux/files/usr*) true ;; *) false ;; esac; then
+    # Stage clients expect the desktop ladder; only full Termux invocations
+    # are dispatched to the native installer.
+    if termux_environment; then
         fail "Termux is installed from its APT repository, not install.sh: pkg install hermes-agent (setup: https://hermes-agent.nousresearch.com/docs/getting-started/termux)" unsupported_platform
     fi
     case "$(uname -s 2>/dev/null)" in
@@ -1328,6 +1361,10 @@ if [ "${BASH_SOURCE[0]:-$0}" = "$0" ]; then
     if [ "$WANT_MANIFEST" = true ]; then
         emit_manifest
         exit 0
+    fi
+    if [ -z "$STAGE" ] && termux_environment; then
+        install_native_termux
+        exit "$?"
     fi
 
     if [ -n "$STAGE" ] && [ "$JSON" = true ]; then
