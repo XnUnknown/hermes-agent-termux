@@ -31,7 +31,11 @@ trap cleanup EXIT
 trap 'exit 130' HUP INT TERM
 
 run_hermes() {
+    # Keep Termux's own exec integration (required by the Play build),
+    # but never pass provider credentials or profile settings to the probe.
     env -i HOME="$HOME" PREFIX="$PREFIX" PATH="$PREFIX/bin:/system/bin" \
+        LD_PRELOAD="${LD_PRELOAD:-}" TERMUX_VERSION="${TERMUX_VERSION:-}" \
+        TERMUX_EXEC__PROC_SELF_EXE="${TERMUX_EXEC__PROC_SELF_EXE:-}" \
         HERMES_HOME="$profile" PYTHONPYCACHEPREFIX="$profile/pycache" "$launcher" "$@"
 }
 key=$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')
@@ -45,6 +49,8 @@ run_hermes config set platforms.api_server.extra.port "$port"
 started=$(date +%s)
 # Exec directly so cleanup signals the gateway, not a background shell function.
 env -i HOME="$HOME" PREFIX="$PREFIX" PATH="$PREFIX/bin:/system/bin" \
+    LD_PRELOAD="${LD_PRELOAD:-}" TERMUX_VERSION="${TERMUX_VERSION:-}" \
+    TERMUX_EXEC__PROC_SELF_EXE="${TERMUX_EXEC__PROC_SELF_EXE:-}" \
     HERMES_HOME="$profile" PYTHONPYCACHEPREFIX="$profile/pycache" \
     "$launcher" gateway run -v > "$profile/probe.log" 2>&1 &
 pid=$!
